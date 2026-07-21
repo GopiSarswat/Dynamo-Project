@@ -1,0 +1,11 @@
+# Ignore local job logs and trial results
+jobs/
+
+# Ignore Python byte-compiled files
+__pycache__/
+*.py[cod]
+
+# Ignore IDE/OS files
+.DS_Store
+.vscode/
+.idea/

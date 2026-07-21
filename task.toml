@@ -1,0 +1,32 @@
+artifacts = ["/app/dashboard_spec.json", "/app/reconciliation_audit.json"]
+
+[task]
+name = "dynamo/financial-waterfall-reconciliation"
+description = "Construct a Plotly waterfall chart requiring multi-hop FX conversion and reversal-chain reconciliation."
+
+[metadata]
+category = "data_science_and_reporting"
+subcategory = "data_visualization"
+model_tested = "GPT-5.4"
+agent_tested = "Terminus-2"
+task_objective = ["implement", "transform"]
+artifact_type = ["single_script_or_program", "generated_output_artifact", "configuration_file"]
+expert_time_estimate_hours = 3
+difficulty_explanation = "This task models complex FP&A reconciliation. The ledger and FX rates are custom synthetic datasets generated to securely benchmark agents. The difficulty lies in the Monthly Budget Ceiling: agents must traverse daily revenues chronologically and compute an exact burn-down remainder on the boundary day, zeroing out subsequent days. This chronological state-dependency defeats standard zero-shot vectorized Pandas generation."
+solution_explanation = "Filters weekends, deduplicates revisions, resolves multi-hop reversals to find root dates and parity signs, flags orphans/cycles, deduplicates and interpolates FX over an extended calendar, merges FX at settlement dates based on root dates, computes daily base USD, applies a chronological running-total cap per month via a bounded loop, builds the DYNAMO_REPORT nested waterfall, and generates an MD5-checksum audit."
+verification_explanation = "The verifier ensures anti-cheat by reading pristine fixtures directly from the tests/ directory. It independently recomputes all pipelines (including the burn-down cap algorithm) and tests outputs atomically with strictly calibrated floating-point tolerances (rel=1e-10, abs=1e-8) to accommodate safe summation-order variations."
+
+[verifier]
+timeout_sec = 60.0
+
+[agent]
+timeout_sec = 1800.0
+
+[environment]
+build_timeout_sec = 600.0
+cpus = 1
+memory_mb = 4096
+storage_mb = 10240
+gpus = 0
+allow_internet = true
+mcp_servers = []
